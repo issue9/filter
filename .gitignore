@@ -14,11 +14,7 @@
 # Dependency directories (remove the comment below to include it)
 # vendor/
 
-# IDE
+.DS_Store
 .vscode/
 .idea/
-.vs/
-.zed/
 *.swp
-
-.DS_Store
