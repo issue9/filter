@@ -17,6 +17,7 @@ type Collector func(name string, reason localeutil.Stringer)
 // Map [Collector] 收集的错误信息的存取接口
 //
 // 该对象可由 [CreateMapCollector] 创建。
+// 该对象同时实现了 [error] 和 [localeutil.Appender] 接口。
 type Map map[string][]localeutil.Stringer
 
 func (f Map) collect(name string, reason localeutil.Stringer) {
@@ -24,6 +25,15 @@ func (f Map) collect(name string, reason localeutil.Stringer) {
 		f[name] = append(s, reason)
 	} else {
 		f[name] = []localeutil.Stringer{reason}
+	}
+}
+
+// Collectors 将多个 [Collector] 合并为一个 [Collector]
+func Collectors(c ...Collector) Collector {
+	return func(name string, reason localeutil.Stringer) {
+		for _, cc := range c {
+			cc(name, reason)
+		}
 	}
 }
 
@@ -37,8 +47,10 @@ func CreateMapCollector() (Map, Collector) {
 
 func (m Map) Error() string { return m.LocaleString(nil) }
 
+// LocaleString 将当前对象转换为本地化字符串
 func (m Map) LocaleString(p *localeutil.Printer) string { return string(m.Append(nil, p)) }
 
+// Append 将当前对象的本地化放入 bs 之中并返回
 func (m Map) Append(bs []byte, p *localeutil.Printer) []byte {
 	if len(m) == 0 {
 		return bs

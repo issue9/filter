@@ -47,6 +47,25 @@ func TestCreateMapCollector(t *testing.T) {
 	})
 }
 
+func TestCollectors(t *testing.T) {
+	t.Run("多个", func(t *testing.T) {
+		a := assert.New(t, false)
+
+		m1, c1 := CreateMapCollector()
+		m2, c2 := CreateMapCollector()
+		reason := localeutil.Phrase("reason")
+
+		Collectors(c1, c2)("name", reason)
+
+		expected := map[string][]localeutil.Stringer{"name": {reason}}
+		a.Equal(m1, expected).Equal(m2, expected)
+	})
+
+	t.Run("无", func(t *testing.T) {
+		Collectors()("name", localeutil.Phrase("reason"))
+	})
+}
+
 func TestMap(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		a := assert.New(t, false)
