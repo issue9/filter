@@ -7,7 +7,6 @@ package filter
 import (
 	"maps"
 	"slices"
-	"strings"
 
 	"github.com/issue9/localeutil"
 )
@@ -38,24 +37,29 @@ func CreateMapCollector() (Map, Collector) {
 
 func (m Map) Error() string { return m.LocaleString(nil) }
 
-func (m Map) LocaleString(p *localeutil.Printer) string {
+func (m Map) LocaleString(p *localeutil.Printer) string { return string(m.Append(nil, p)) }
+
+func (m Map) Append(bs []byte, p *localeutil.Printer) []byte {
 	if len(m) == 0 {
-		return ""
+		return bs
 	}
 
 	keys := slices.Collect(maps.Keys(m))
 	slices.Sort(keys)
-	sb := strings.Builder{}
 
 	for _, k := range keys {
-		sb.WriteString(k)
-		sb.WriteByte(':')
+		bs = append(bs, k...)
+		bs = append(bs, ':')
 		for _, vv := range m[k] {
-			sb.WriteString(vv.LocaleString(p))
-			sb.WriteByte(';')
+			if ap, ok := vv.(localeutil.Appender); ok {
+				bs = ap.Append(bs, p)
+			} else {
+				bs = append(bs, vv.LocaleString(p)...)
+			}
+			bs = append(bs, ';')
 		}
-		sb.WriteByte('\n')
+		bs = append(bs, '\n')
 	}
 
-	return sb.String()
+	return bs
 }

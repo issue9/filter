@@ -13,7 +13,7 @@ import (
 
 var (
 	_ error               = Map{}
-	_ localeutil.Stringer = Map{}
+	_ localeutil.Appender = Map{}
 )
 
 func TestCreateMapCollector(t *testing.T) {
