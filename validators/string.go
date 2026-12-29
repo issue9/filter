@@ -15,9 +15,10 @@ import (
 	"github.com/issue9/filter/validators/strength"
 )
 
+// URL 判断是否为带 scheme 的绝对 URL
 func URL(val string) bool {
-	_, err := url.ParseRequestURI(val)
-	return err == nil
+	u, err := url.ParseRequestURI(val)
+	return err == nil && u.Scheme != ""
 }
 
 func Email(val string) bool {

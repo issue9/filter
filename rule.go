@@ -60,14 +60,15 @@ func (f *Filter) ApplySlice[S ~[]T, T any](name string, value *S, rule ...Rule[T
 		for _, r := range rule {
 			if ls := r(&val); ls != nil {
 				f.addReason(name+"["+strconv.Itoa(index)+"]", ls)
-
-				if f.HasError() && f.ExitOnError() {
-					return f
-				}
-			} else {
-				// rule 只是修改了 val 的值，依然要将 val 重新写入 value
-				(*value)[index] = val
+				break // 与 Apply 一致：当前元素的后续规则不再执行
 			}
+		}
+
+		// rule 可能修改了 val，无论是否出错都要将 val 重新写入 value
+		(*value)[index] = val
+
+		if f.HasError() && f.ExitOnError() {
+			return f
 		}
 	}
 
@@ -88,14 +89,15 @@ func (f *Filter) ApplyMap[M ~map[K]V, K comparable, V any](name string, value M,
 		for _, r := range rule {
 			if ls := r(&val); ls != nil {
 				f.addReason(fmt.Sprintf("%s[%v]", name, key), ls)
-
-				if f.HasError() && f.ExitOnError() {
-					return f
-				}
-			} else {
-				// rule 只是修改了 val 的值，依然要将 val 重新写入 value
-				value[key] = val
+				break // 与 Apply 一致：当前元素的后续规则不再执行
 			}
+		}
+
+		// rule 可能修改了 val，无论是否出错都要将 val 重新写入 value
+		value[key] = val
+
+		if f.HasError() && f.ExitOnError() {
+			return f
 		}
 	}
 

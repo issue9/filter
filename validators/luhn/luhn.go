@@ -15,7 +15,7 @@ package luhn
 import "slices"
 
 // Valid 传入 []byte 验证是否正确
-func Valid(v []byte) bool { return (checksum(v, false) % 10) == 0 }
+func Valid(v []byte) bool { return len(v) > 0 && (checksum(v, false)%10) == 0 }
 
 // Build 为 prefix 生成最后一位校验位形成正确的字符串
 func Build(prefix []byte) []byte {

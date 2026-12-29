@@ -7,9 +7,11 @@ package validators
 import "strings"
 
 // CNMobile 验证中国大陆的手机号码
+//
+// 支持可选的 0、86、086、+86 前缀；号码部分为 1 开头的 11 位数字。
 func CNMobile(val string) bool {
-	// 可选的 0,86,086,+86
-	// 开头 12x-19x
+	// 可选的前缀 0、86、086、+86
+	// 号码为 1 开头的 11 位数字
 
 	if len(val) == 0 {
 		return false

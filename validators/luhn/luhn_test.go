@@ -13,10 +13,13 @@ import (
 func TestValid(t *testing.T) {
 	a := assert.New(t, false)
 
-	a.True(Valid([]byte("6259650871772098")))
-	a.True(Valid([]byte("79927398713")))
-	a.False(Valid([]byte("a79927398713")))
-	a.False(Valid([]byte("79927398710")))
+	a.True(Valid([]byte("6259650871772098"))).
+		True(Valid([]byte("79927398713")))
+
+	a.False(Valid([]byte("a79927398713"))).
+		False(Valid([]byte("79927398710"))).
+		False(Valid(nil)).
+		False(Valid([]byte("")))
 }
 
 func TestBuild(t *testing.T) {

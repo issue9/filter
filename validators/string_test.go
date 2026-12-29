@@ -91,7 +91,10 @@ func TestURL(t *testing.T) {
 		True(URL("pwd:user@www.example.com/path/")).
 		True(URL("https://[fe80:0:0:0:204:61ff:fe9d:f156]/path/")).
 		True(URL("https://127.0.0.1/path//index.go?arg1=val1&arg2=val/2")).
-		True(URL("https://[::1]/path/index.go?arg1=val1"))
+		True(URL("https://[::1]/path/index.go?arg1=val1")).
+		False(URL("")).
+		False(URL("/foo")).
+		False(URL("//example.com"))
 }
 
 func TestASCII(t *testing.T) {

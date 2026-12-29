@@ -25,13 +25,13 @@ func BetweenEqual[T cmp.Ordered](min, max T) Validator[T] {
 // Less 创建判断值是否小于 num 的验证器
 func Less[T cmp.Ordered](num T) Validator[T] { return func(t T) bool { return t < num } }
 
-// Less 创建判断值是否小于或等于 num 的验证器
+// LessEqual 创建判断值是否小于或等于 num 的验证器
 func LessEqual[T cmp.Ordered](num T) Validator[T] { return func(t T) bool { return t <= num } }
 
-// Less 创建判断值是否大于 num 的验证器
+// Great 创建判断值是否大于 num 的验证器
 func Great[T cmp.Ordered](num T) Validator[T] { return func(t T) bool { return t > num } }
 
-// Less 创建判断值是否大于或等于 num 的验证器
+// GreatEqual 创建判断值是否大于或等于 num 的验证器
 func GreatEqual[T cmp.Ordered](num T) Validator[T] { return func(t T) bool { return t >= num } }
 
 // ZeroOr 创建判断值为零值或是非零情况下符合 v 的要求的验证器

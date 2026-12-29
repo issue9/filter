@@ -29,6 +29,10 @@ func TestNL2BR(t *testing.T) {
 	v = "ab<br />c\r\nd\ne"
 	NL2BR(&v)
 	a.Equal(v, "ab<br />c<br />d<br />e")
+
+	v = "abc\rd"
+	NL2BR(&v)
+	a.Equal(v, "abc<br />d")
 }
 
 func TestBR2NL(t *testing.T) {
@@ -115,6 +119,14 @@ func TestP2NL(t *testing.T) {
 	v = "<p>l1</P>"
 	P2NL(&v)
 	a.Equal(v, "l1\n")
+
+	v = `<p class="a">l1</p><P id="x">l2</P>`
+	P2NL(&v)
+	a.Equal(v, "l1\nl2\n")
+
+	v = "<pre>keep</pre><param name=\"a\" value=\"b\" />"
+	P2NL(&v)
+	a.Equal(v, "<pre>keep</pre><param name=\"a\" value=\"b\" />")
 }
 
 func TestEscapeScript(t *testing.T) {

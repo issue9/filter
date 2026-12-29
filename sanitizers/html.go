@@ -5,6 +5,7 @@
 package sanitizers
 
 import (
+	"regexp"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -13,6 +14,7 @@ import (
 var nl2brReplacer = strings.NewReplacer(
 	"\r\n", "<br />",
 	"\n", "<br />",
+	"\r", "<br />",
 )
 
 // NL2BR 将换行符转换为 <br />
@@ -67,15 +69,19 @@ func NL2P(v *string) {
 	*v = b.String()
 }
 
-var p2nlReplacer = strings.NewReplacer(
-	"<p>", "",
-	"</p>", "\n",
-	"<P>", "",
-	"</P>", "\n",
-)
+var pTagRegexp = regexp.MustCompile(`(?i)</?p\b[^>]*>`)
 
-// P2NL 将 <p> 包含的元素替换为换行符
-func P2NL(v *string) { *v = p2nlReplacer.Replace(*v) }
+// P2NL 将 <p> 标签移除，并在 </p> 处替换为换行符
+//
+// 支持大小写混合以及带属性的 <p> 标签。
+func P2NL(v *string) {
+	*v = pTagRegexp.ReplaceAllStringFunc(*v, func(tag string) string {
+		if strings.HasPrefix(tag, "</") {
+			return "\n"
+		}
+		return ""
+	})
+}
 
 // EscapeScript 将 script 元素转义为可显示文本，其它 HTML 保持不变。
 //

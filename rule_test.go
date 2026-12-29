@@ -69,13 +69,13 @@ func TestFilter_ApplySlice(t *testing.T) {
 		})
 	})
 
-	t.Run("验证出错，之后修改", func(t *testing.T) {
+	t.Run("遇错后停止当前元素的后续规则", func(t *testing.T) {
 		a := assert.New(t, false)
 
 		f, c := newFilter(false, "")
 		values := []int{1, -1, -3}
 		f.ApplySlice("values", &values, V2R(shouldGreatThan(0), validators.Great(0)), S2R[int](sanitizers.Abs))
-		a.Equal(c, map[string][]localeutil.Stringer{
+		a.Equal(values, []int{1, -1, -3}).Equal(c, map[string][]localeutil.Stringer{
 			"values[1]": {shouldGreatThan(0)},
 			"values[2]": {shouldGreatThan(0)},
 		})
@@ -102,13 +102,14 @@ func TestFilter_ApplyMap(t *testing.T) {
 		})
 	})
 
-	t.Run("验证出错，之后修改", func(t *testing.T) {
+	t.Run("遇错后停止当前元素的后续规则", func(t *testing.T) {
 		a := assert.New(t, false)
 		f, c := newFilter(true, "")
-		values := map[string]int{"first": 1, "second": 0, "third": 3}
+		values := map[string]int{"first": 1, "second": -1, "third": 3}
 		f.ApplyMap("values", values, V2R(shouldGreatThan(0), validators.Great(0)), S2R[int](sanitizers.Abs))
-		a.Equal(c, map[string][]localeutil.Stringer{
-			"values[second]": {shouldGreatThan(0)},
-		})
+		a.Equal(values, map[string]int{"first": 1, "second": -1, "third": 3}).
+			Equal(c, map[string][]localeutil.Stringer{
+				"values[second]": {shouldGreatThan(0)},
+			})
 	})
 }

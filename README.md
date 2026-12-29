@@ -45,7 +45,7 @@ func main() {
 `filter.New` 的第一个参数是字段名前缀，第二个参数 `exitOnError` 为 `false` 时会继续检查并收集错误；设为 `true` 则在出现错误后停止后续操作。上例的错误输出为：
 
 ```text
-user.age:年龄不能小于 18;
+user.age:年龄不能小于 18
 ```
 
 - `Valid`、`ValidSlice` 和 `ValidMap` 用于验证值、切片或映射。

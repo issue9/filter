@@ -23,7 +23,7 @@ func TestCNMobile(t *testing.T) {
 						False(CNMobile("50111111112")).    // 开头少1
 						False(CNMobile("+8650111111112")). // 开头少1
 						False(CNMobile("8650111111112")).  // 开头少1
-						False(CNMobile("154111111112")).   // 不存在的前缀154
+						False(CNMobile("154111111112")).   // 号码超过 11 位
 						True(CNMobile("15411111111"))
 }
 
