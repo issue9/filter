@@ -19,6 +19,7 @@ func BenchmarkNew(b *testing.B) {
 
 	for b.Loop() {
 		benchFilter = New("", false, c)
+		benchFilter.Free()
 	}
 }
 

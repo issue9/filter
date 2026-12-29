@@ -30,6 +30,7 @@ func main() {
 
 	reasons, collect := filter.CreateMapCollector()
 	f := filter.New("user", false, collect)
+	defer f.Free()
 
 	f.Sanitize(&user.Name, sanitizers.Trim)
 	f.Valid("name", user.Name, validators.Not[string](validators.Empty), localeutil.Phrase("不能为空"))
@@ -42,7 +43,7 @@ func main() {
 }
 ```
 
-`filter.New` 的第一个参数是字段名前缀，第二个参数 `exitOnError` 为 `false` 时会继续检查并收集错误；设为 `true` 则在出现错误后停止后续操作。上例的错误输出为：
+`filter.New` 的第一个参数是字段名前缀，第二个参数 `exitOnError` 为 `false` 时会继续检查并收集错误；设为 `true` 则在出现错误后停止后续操作。`Filter` 由池分配，使用后须调用 `Free()` 归还（可重复调用），释放后不得再访问该对象。上例的错误输出为：
 
 ```text
 user.age:年龄不能小于 18

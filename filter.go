@@ -5,7 +5,13 @@
 // Package filter 提供数据验证和修正功能
 package filter
 
-import "github.com/issue9/localeutil"
+import (
+	"sync"
+
+	"github.com/issue9/localeutil"
+)
+
+var filterPool = sync.Pool{New: func() any { return &Filter{} }}
 
 // Filter 过滤器
 //
@@ -15,9 +21,11 @@ import "github.com/issue9/localeutil"
 type Filter struct {
 	name      string
 	collector Collector
+	parent    *Filter // 由 ApplyFilter 创建的子过滤器指向其父对象
 
 	exitOnError bool
 	hasError    bool
+	isFree      bool
 }
 
 // New 声明过滤器
@@ -28,11 +36,9 @@ func New(name string, exitOnError bool, collector Collector) *Filter {
 		panic("参数 collector 不能为空")
 	}
 
-	return &Filter{
-		name:        name,
-		exitOnError: exitOnError,
-		collector:   collector,
-	}
+	f := filterPool.Get().(*Filter)
+	f.Reset(name, exitOnError, collector)
+	return f
 }
 
 // Reset 重置对象
@@ -47,6 +53,25 @@ func (f *Filter) Reset(name string, exitOnError bool, collector Collector) {
 	f.exitOnError = exitOnError
 	f.collector = collector
 	f.hasError = false
+	f.parent = nil
+	f.isFree = false
+}
+
+// Free 释放当前对象，使其可被 [New] 复用。
+//
+// 可重复调用，仅第一次生效。释放之后不得再访问该对象，否则可能与其他 goroutine 取出的对象冲突。
+func (f *Filter) Free() {
+	if f.isFree {
+		return
+	}
+
+	f.isFree = true
+	f.name = ""
+	f.hasError = false
+	f.exitOnError = false
+	f.parent = nil
+	f.collector = nil
+	filterPool.Put(f)
 }
 
 // Name 由 [New] 的参数 name
@@ -68,6 +93,9 @@ func (f *Filter) AddReason(name string, reason localeutil.Stringer) *Filter {
 }
 
 func (f *Filter) addReason(name string, reason localeutil.Stringer) *Filter {
+	if f.isFree {
+		panic("Filter 已被释放，不能继续使用")
+	}
 	if reason == nil {
 		panic("参数 reason 不能为空")
 	}
@@ -85,6 +113,9 @@ func (f *Filter) addReason(name string, reason localeutil.Stringer) *Filter {
 	}
 
 	f.hasError = true
+	for p := f.parent; p != nil; p = p.parent {
+		p.hasError = true
+	}
 	f.collector(name, reason)
 	return f
 }
@@ -133,12 +164,10 @@ func (f *Filter) ApplyFilter(name string, fun func(f *Filter)) *Filter {
 		name = f.name + "." + name
 	}
 
-	ff := New(name, f.ExitOnError(), f.collector)
-
-	fun(ff)
-	if ff.HasError() {
-		f.hasError = true
-	}
+	child := New(name, f.exitOnError, f.collector)
+	child.parent = f
+	fun(child)
+	child.Free()
 
 	return f
 }
