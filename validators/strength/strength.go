@@ -36,17 +36,11 @@ type Strength struct {
 	Lower  uint8 // 小写 ascii 字母的数量不能小于此值
 	Punct  uint8 // ascii 符号的数量不能小于此值
 	Number uint8 // ascii 数值的数量不能小于此值
-
-	realLen int // 计算之后的实际长度，该字段对 Valid 无效。
 }
 
 // Len 计算生成密码的实际长度
 func (s *Strength) Len() int {
-	if s.realLen == 0 {
-		req := s.check()
-		s.realLen = max(int(s.Length), req)
-	}
-	return s.realLen
+	return max(int(s.Length), s.check())
 }
 
 // Append 将生成的密码存入 bs 中并返回
@@ -95,45 +89,42 @@ func (s *Strength) Gen() []byte { return s.Append(make([]byte, 0, s.Len())) }
 func (s *Strength) Valid(pass string) bool {
 	s.check()
 
-	bs := []byte(pass)
-	if len(bs) >= math.MaxUint8 {
-		panic("密码长度不能大于 math.MathUint8")
-	}
-
 	if s.Length == 0 && s.Upper == 0 && s.Lower == 0 && s.Punct == 0 && s.Number == 0 {
 		return true
 	}
 
-	cnt := Strength{}
-	for _, r := range bs {
+	// 使用 int 计数，避免超长密码导致 uint8 溢出。
+	var length, upper, lower, punct, num int
+	for i := 0; i < len(pass); i++ {
+		b := pass[i]
 		switch {
-		case isUpper(r):
-			cnt.Upper++
-		case isLower(r):
-			cnt.Lower++
-		case isNum(r):
-			cnt.Number++
-		case isPunct(r): // isPunct 性能最差，放在最后比较。
-			cnt.Punct++
+		case isUpper(b):
+			upper++
+		case isLower(b):
+			lower++
+		case isNum(b):
+			num++
+		case isPunct(b): // isPunct 性能最差，放在最后比较。
+			punct++
 		}
-		cnt.Length++
+		length++
 	}
 
 	ok := true
 	if s.Length > 0 {
-		ok = cnt.Length >= s.Length
+		ok = length >= int(s.Length)
 	}
 	if ok && s.Lower > 0 {
-		ok = cnt.Lower >= s.Lower
+		ok = lower >= int(s.Lower)
 	}
 	if ok && s.Upper > 0 {
-		ok = cnt.Upper >= s.Upper
+		ok = upper >= int(s.Upper)
 	}
 	if ok && s.Punct > 0 {
-		ok = cnt.Punct >= s.Punct
+		ok = punct >= int(s.Punct)
 	}
 	if ok && s.Number > 0 {
-		ok = cnt.Number >= s.Number
+		ok = num >= int(s.Number)
 	}
 	return ok
 }

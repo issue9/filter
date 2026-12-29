@@ -5,6 +5,7 @@
 package sanitizers
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/issue9/assert/v6"
@@ -84,6 +85,24 @@ func TestNL2P(t *testing.T) {
 	v = "\nl1\n\nl2"
 	NL2P(&v)
 	a.Equal(v, "<p></p><p>l1</p><p></p><p>l2</p>")
+
+	v = ""
+	NL2P(&v)
+	a.Equal(v, "")
+
+	v = "\n"
+	NL2P(&v)
+	a.Equal(v, "<p></p>")
+
+	// 超过 bufio.Scanner 默认 64KB 行上限的内容不能被截断
+	long := strings.Repeat("a", 70000)
+	v = long
+	NL2P(&v)
+	a.Equal(v, "<p>"+long+"</p>")
+
+	v = long + "\r\n" + long
+	NL2P(&v)
+	a.Equal(v, "<p>"+long+"</p><p>"+long+"</p>")
 }
 
 func TestP2NL(t *testing.T) {

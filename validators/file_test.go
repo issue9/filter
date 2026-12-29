@@ -15,11 +15,13 @@ func TestFileExists(t *testing.T) {
 	a := assert.New(t, false)
 
 	a.True(FileExists("./file.go")).
-		False(FileExists("./not-exists.go"))
+		False(FileExists("./not-exists.go")).
+		False(FileExists("\x00")) // 非法路径，非 ErrNotExist
 
 	f := FileExistsFS(os.DirFS("./"))
 	a.True(f("file.go")).
-		False(f("not-exists.go"))
+		False(f("not-exists.go")).
+		False(f("../escape")) // 越界路径，fs.ErrInvalid
 }
 
 func TestIsDir(t *testing.T) {

@@ -5,7 +5,6 @@
 package sanitizers
 
 import (
-	"bufio"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -50,15 +49,18 @@ func BR2NL(v *string) {
 // 规则如下：
 //
 //	l1  => <p>l1</p>
-//	l2\nl2 => <p>l1</p><p>l2</p>
+//	l1\nl2 => <p>l1</p><p>l2</p>
 func NL2P(v *string) {
-	var b strings.Builder
+	if *v == "" {
+		return
+	}
 
-	s := bufio.NewScanner(strings.NewReader(*v))
-	s.Split(bufio.ScanLines)
-	for s.Scan() {
+	// 与 bufio.ScanLines 一致：忽略末尾的换行符，并去掉每行末尾的 \r。
+	s := strings.TrimSuffix(*v, "\n")
+	var b strings.Builder
+	for line := range strings.SplitSeq(s, "\n") {
 		b.WriteString("<p>")
-		b.Write(s.Bytes())
+		b.WriteString(strings.TrimSuffix(line, "\r"))
 		b.WriteString("</p>")
 	}
 

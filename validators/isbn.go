@@ -28,72 +28,71 @@ func ISBN(val []byte) bool {
 
 // ISBN10 判断是否为合法的 ISBN10
 func ISBN10(val []byte) bool {
-	if bytes.IndexByte(val, '-') == -1 {
-		return isISBN10(val)
+	if bytes.IndexByte(val, '-') > -1 {
+		val = eraseMinus(val)
 	}
-	return isISBN10(eraseMinus(val))
+	return isISBN10(val)
 }
 
 // ISBN13 判断是否为合法的 ISBN13
 func ISBN13(val []byte) bool {
-	if bytes.IndexByte(val, '-') == -1 {
-		return isISBN13(val)
+	if bytes.IndexByte(val, '-') > -1 {
+		val = eraseMinus(val)
 	}
-	return isISBN13(eraseMinus(val))
+	return isISBN13(val)
 }
 
 // isbn10 的校验位对应的值
 var isbn10Map = []byte{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0'}
 
 func isISBN10(val []byte) bool {
+	if len(val) != 10 {
+		return false
+	}
+
 	sum := 0
 	for i := range 9 {
 		v := val[i]
-		if (v < '0' || v > '9') && v != 'x' && v != 'X' {
+		if v < '0' || v > '9' {
 			return false
 		}
 
 		sum += int(v-'0') * (10 - i)
 	}
 
-	if val[9] == 'X' {
-		val[9] = 'x'
+	last := val[9]
+	if last == 'X' {
+		last = 'x'
 	}
-
-	return isbn10Map[11-sum%11] == val[9]
+	return isbn10Map[11-sum%11] == last
 }
 
 func isISBN13(val []byte) bool {
+	if len(val) != 13 {
+		return false
+	}
+
 	sum := 0
-	for i := 0; i < 12; i += 2 {
+	for i := range 12 {
 		v := val[i]
-		if (v < '0' || v > '9') && v != 'x' && v != 'X' {
+		if v < '0' || v > '9' {
 			return false
 		}
-		sum += int(v - '0')
-	}
-
-	for i := 1; i < 12; i += 2 {
-		v := val[i]
-		if (v < '0' || v > '9') && v != 'x' && v != 'X' {
-			return false
+		if i%2 == 0 {
+			sum += int(v - '0')
+		} else {
+			sum += int(v-'0') * 3
 		}
-		sum += (int(v-'0') * 3)
 	}
 
-	return ((10 - sum%10) % 10) == int(val[12]-'0')
+	last := val[12]
+	if last < '0' || last > '9' {
+		return false
+	}
+	return ((10 - sum%10) % 10) == int(last-'0')
 }
 
-// 过滤减号(-)符号
+// eraseMinus 过滤减号(-)符号，不修改 val 本身
 func eraseMinus(val []byte) []byte {
-	offset := 0
-	for k, v := range val {
-		if v == '-' {
-			offset++
-			continue
-		}
-
-		val[k-offset] = v
-	}
-	return val[:len(val)-offset]
+	return bytes.ReplaceAll(val, []byte("-"), nil)
 }

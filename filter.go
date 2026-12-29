@@ -98,6 +98,10 @@ func (f *Filter) AddError(name string, err error) *Filter {
 		return f
 	}
 
+	if err == nil {
+		panic("参数 err 不能为空")
+	}
+
 	if ls, ok := err.(localeutil.Stringer); ok {
 		return f.addReason(name, ls)
 	}

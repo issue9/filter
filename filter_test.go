@@ -70,6 +70,20 @@ func TestFilter_AddReason(t *testing.T) {
 	a.NotEmpty(c["parent"]).Empty(c["parent.name"])
 }
 
+func TestFilter_AddError(t *testing.T) {
+	a := assert.New(t, false)
+
+	f, c := newFilter(false, "")
+	a.Panic(func() { f.AddError("name", nil) })
+	a.Empty(c)
+
+	f, c = newFilter(false, "")
+	f.AddError("name", errors.New("error"))
+	a.Equal(c, map[string][]localeutil.Stringer{
+		"name": {localeutil.Phrase("error")},
+	})
+}
+
 func TestFilter_When(t *testing.T) {
 	a := assert.New(t, false)
 

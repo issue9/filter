@@ -5,7 +5,6 @@
 package validators
 
 import (
-	"errors"
 	"io/fs"
 	"os"
 )
@@ -13,7 +12,7 @@ import (
 // FileExists path 是否存在
 func FileExists(path string) bool {
 	_, err := os.Stat(path)
-	return err == nil || !errors.Is(err, fs.ErrNotExist)
+	return err == nil
 }
 
 // IsDir path 是否为一个目录
@@ -26,7 +25,7 @@ func IsDir(path string) bool {
 func FileExistsFS(fsys fs.FS) func(string) bool {
 	return func(path string) bool {
 		_, err := fs.Stat(fsys, path)
-		return err == nil || !errors.Is(err, fs.ErrNotExist)
+		return err == nil
 	}
 }
 

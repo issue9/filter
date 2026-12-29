@@ -6,6 +6,7 @@ package strength
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/issue9/assert/v6"
@@ -88,4 +89,10 @@ func TestStrength_Valid(t *testing.T) {
 	a.False(v.Valid("12345678"))
 	a.False(v.Valid("AB>"))
 	a.True(v.Valid("AB=!>"))
+
+	// 超长密码不应 panic，且按实际字符统计判断
+	v = &Strength{Length: 8, Upper: 1, Lower: 1, Number: 1, Punct: 1}
+	a.True(v.Valid(strings.Repeat("a", 255) + "A1!")).
+		False(v.Valid(strings.Repeat("a", 300))).
+		True(v.Valid(strings.Repeat("A", 300) + "a1!"))
 }
