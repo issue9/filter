@@ -1,13 +1,13 @@
-github.com/issue9/assert/v6 v6.0.1 h1:C63IEHCWTNOgdlp1/PmcyoH2Kpw6d8E6h2uhudgoNoo=
-github.com/issue9/assert/v6 v6.0.1/go.mod h1:DQzNg34S8ymyEVzHtPpujoKJBLiyWLUhiWZ5PafcwFc=
+github.com/issue9/assert/v6 v6.0.2 h1:35fErUZL3xDOjGx12YrJwnpoICHnisycF8taISWvebU=
+github.com/issue9/assert/v6 v6.0.2/go.mod h1:DQzNg34S8ymyEVzHtPpujoKJBLiyWLUhiWZ5PafcwFc=
 github.com/issue9/errwrap v0.5.0 h1:/qds+gfKThvnFUDfPvlajb3Ru0KVyyguOkPkvy2SxhA=
 github.com/issue9/errwrap v0.5.0/go.mod h1:eJAdSOTHhXbf66VyJPdPvC+HttmSN6g3E2leX/jFc84=
 github.com/issue9/localeutil v0.36.1 h1:hfZWuqZ/VO7S4ZszO871eRUcoTeSZ4EGfsdEsXw1GJY=
 github.com/issue9/localeutil v0.36.1/go.mod h1:AjueDthdWwVnGEzFc2tf/fojHSH2JfxznKB4iLCZJwA=
 github.com/issue9/rands/v3 v3.3.0 h1:R8YKUrO+k56q851c1kHmsLDrPonwZEMHjPC0KPbgXUA=
 github.com/issue9/rands/v3 v3.3.0/go.mod h1:uTvPQgLkQJEYeAHkIRai1GVhgNIPcHuR9WWMX6TuRxY=
-github.com/issue9/version v1.1.1 h1:i3gdKURRUAo/4RT/FrlzOr50mZCqKLkP2Jd67ZsOOpk=
-github.com/issue9/version v1.1.1/go.mod h1:xRwGfTPx5+E/LrqegQ79ngWMs06o5GqBOABtitM8BH4=
+github.com/issue9/version v1.1.2 h1:wZhmygddQl1Myd3Wy6sO3uvIIMtOlaxvItH09VAw/e4=
+github.com/issue9/version v1.1.2/go.mod h1:xRwGfTPx5+E/LrqegQ79ngWMs06o5GqBOABtitM8BH4=
 golang.org/x/net v0.65.0 h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=
 golang.org/x/net v0.65.0/go.mod h1:ZX1VKpGHFtZWlJzoohc4zR6CQMLvEsAdDFWxAOLWRwQ=
 golang.org/x/text v0.45.0 h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=

@@ -26,4 +26,7 @@ func TestISBN(t *testing.T) {
 	a.True(ISBN([]byte("0-471-00084-1")))
 	a.True(ISBN([]byte("978-7-301-04815-3")))
 	a.True(ISBN([]byte("978-986-181-728-6")))
+	a.True(ISBN([]byte("9780306406140")))
+
+	a.False(ISBN([]byte("A780306406159")))
 }

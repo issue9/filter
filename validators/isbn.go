@@ -48,7 +48,12 @@ var isbn10Map = []byte{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0
 func isISBN10(val []byte) bool {
 	sum := 0
 	for i := range 9 {
-		sum += int(val[i]-'0') * (10 - i)
+		v := val[i]
+		if (v < '0' || v > '9') && v != 'x' && v != 'X' {
+			return false
+		}
+
+		sum += int(v-'0') * (10 - i)
 	}
 
 	if val[9] == 'X' {
@@ -61,14 +66,22 @@ func isISBN10(val []byte) bool {
 func isISBN13(val []byte) bool {
 	sum := 0
 	for i := 0; i < 12; i += 2 {
-		sum += int(val[i] - '0')
+		v := val[i]
+		if (v < '0' || v > '9') && v != 'x' && v != 'X' {
+			return false
+		}
+		sum += int(v - '0')
 	}
 
 	for i := 1; i < 12; i += 2 {
-		sum += (int(val[i]-'0') * 3)
+		v := val[i]
+		if (v < '0' || v > '9') && v != 'x' && v != 'X' {
+			return false
+		}
+		sum += (int(v-'0') * 3)
 	}
 
-	return (10 - sum%10) == int(val[12]-'0')
+	return ((10 - sum%10) % 10) == int(val[12]-'0')
 }
 
 // 过滤减号(-)符号
